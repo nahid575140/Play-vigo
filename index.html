@@ -729,3 +729,115 @@
   </script>
 </body>
 </html>
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    doc,
+    updateDoc,
+    deleteDoc,
+    arrayUnion,
+    arrayRemove,
+    onSnapshot,
+    query,
+    orderBy,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCp0h73uPOvMaoTk4M_N1j-WBirWY3K8pk",
+    authDomain: "play-vigo.firebaseapp.com",
+    projectId: "play-vigo",
+    storageBucket: "play-vigo.firebasestorage.app",
+    messagingSenderId: "354574415688",
+    appId: "1:354574415688:web:8b756d140a41297d31257d",
+    measurementId: "G-7F9PYQL6Z8"
+  };
+
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  window.db = db;
+  window.currentUser = null;
+
+  window.loginGoogle = async function () {
+    const provider = new GoogleAuthProvider();
+    await signInWithPopup(auth, provider);
+  };
+
+  window.createPost = async function (text, imageUrl = "") {
+    if (!window.currentUser) return alert("আগে লগইন করো!");
+    const cleanText = String(text || "").trim();
+    const cleanImg = String(imageUrl || "").trim();
+    if (!cleanText && !cleanImg) return;
+
+    await addDoc(collection(db, "posts"), {
+      uid: window.currentUser.uid,
+      authorName: window.currentUser.displayName || window.currentUser.email || "User",
+      text: cleanText,
+      imageUrl: cleanImg,
+      likes: [],
+      createdAt: serverTimestamp()
+    });
+  };
+
+  window.toggleLike = async function (postId, isLiked) {
+    if (!window.currentUser) return alert("আগে লগইন করো!");
+    const postRef = doc(db, "posts", postId);
+    await updateDoc(postRef, {
+      likes: isLiked ? arrayRemove(window.currentUser.uid) : arrayUnion(window.currentUser.uid)
+    });
+  };
+
+  window.removePost = async function (postId) {
+    if (!window.currentUser) return alert("আগে লগইন করো!");
+    await deleteDoc(doc(db, "posts", postId));
+  };
+
+  const feedEl = document.getElementById("feed");
+  if (feedEl) {
+    const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+    onSnapshot(q, (snap) => {
+      feedEl.innerHTML = "";
+      snap.forEach((d) => {
+        const post = d.data();
+        const isLiked = Array.isArray(post.likes) && window.currentUser
+          ? post.likes.includes(window.currentUser.uid)
+          : false;
+
+        const card = document.createElement("article");
+        card.innerHTML = `
+          <p><strong>${post.authorName || "User"}</strong></p>
+          <p>${post.text || ""}</p>
+          ${post.imageUrl ? `<img src="${post.imageUrl}" alt="post" style="max-width:100%;" />` : ""}
+          <div>
+            <button class="like-btn" data-id="${d.id}" data-liked="${isLiked}">
+              Like (${(post.likes || []).length})
+            </button>
+            ${window.currentUser && window.currentUser.uid === post.uid
+              ? `<button class="delete-btn" data-id="${d.id}">Delete</button>`
+              : ""}
+          </div>
+        `;
+        feedEl.appendChild(card);
+      });
+
+      if (typeof window.attachPostEvents === "function") {
+        window.attachPostEvents();
+      }
+    });
+  }
+
+  onAuthStateChanged(auth, (user) => {
+    window.currentUser = user || null;
+  });
+</script>
