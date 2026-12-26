@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIGO PLAY — Connect. Create. Explore.</title>
+  <meta name="description" content="VIGO PLAY is a next-generation social media platform. Connect, create, and explore real posts, short videos, and long videos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #ef4444;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--text); font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 0.9rem;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .search-wrap {
+      flex: 1; max-width: 460px; position: relative;
+    }
+    .search-wrap input {
+      width: 100%; height: 40px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-soft);
+      padding: 0 16px 0 38px; font-size: 0.92rem; color: var(--text);
+      outline: none; transition: 0.2s;
+    }
+    .search-wrap input:focus {
+      background: #fff; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .search-icon {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); font-size: 0.95rem; pointer-events: none;
+    }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* Buttons */
+    .btn {
+      border: none; cursor: pointer; font-family: inherit; font-weight: 600;
+      font-size: 0.88rem; border-radius: 999px; padding: 9px 18px;
+      transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary {
+      background: var(--primary); color: #fff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.2);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: #fff; color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-soft); }
+    .btn-ghost {
+      background: transparent; color: var(--text-muted); padding: 7px 12px;
+    }
+    .btn-ghost:hover { background: var(--surface-soft); color: var(--text); }
+    .btn-danger { background: #fef2f2; color: var(--danger); }
+    .btn-danger:hover { background: #fee2e2; }
+
+    /* Main Layout */
+    .layout {
+      max-width: 1220px; margin: 0 auto;
+      display: grid; grid-template-columns: 230px 1fr 290px;
+      gap: 24px; padding: 24px 20px 90px;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar { position: sticky; top: 88px; height: fit-content; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px; border-radius: 12px; border: none; background: transparent;
+      color: var(--text-muted); font-size: 0.94rem; font-weight: 600;
+      cursor: pointer; text-align: left; transition: 0.15s; margin-bottom: 4px;
+    }
+    .nav-item:hover { background: var(--surface-soft); color: var(--text); }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary); }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 20px; margin-bottom: 18px;
+    }
+    .composer textarea, .input-field, select {
+      width: 100%; border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 14px; font-family: inherit; font-size: 0.93rem;
+      background: #fff; color: var(--text); outline: none; transition: 0.2s;
+    }
+    .composer textarea { resize: vertical; min-height: 76px; margin-bottom: 10px; }
+    .composer textarea:focus, .input-field:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+    }
+    .composer-row {
+      display: grid; grid-template-columns: 1fr 140px; gap: 10px; margin-bottom: 12px;
+    }
+
+    /* Post Card */
+    .post-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+    }
+    .post-author { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, #dbeafe, #eff6ff);
+      color: var(--primary); font-weight: 700; display: grid; place-items: center;
+      font-size: 0.95rem; overflow: hidden; flex-shrink: 0;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .author-name { font-weight: 700; font-size: 0.95rem; }
+    .post-meta { font-size: 0.78rem; color: var(--text-muted); }
+    .badge {
+      font-size: 0.72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .post-body { font-size: 0.96rem; margin-bottom: 12px; white-space: pre-wrap; word-break: break-word; }
+    .post-media {
+      width: 100%; border-radius: 12px; overflow: hidden; margin-bottom: 12px;
+      border: 1px solid var(--border); background: #000;
+    }
+    .post-media img, .post-media video { width: 100%; max-height: 460px; display: block; object-fit: cover; }
+    .post-actions {
+      display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px;
+    }
+    .comments-box {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .comment-item {
+      background: var(--surface-soft); padding: 8px 12px; border-radius: 10px;
+      margin-bottom: 8px; font-size: 0.88rem;
+    }
+    .comment-form { display: flex; gap: 8px; margin-top: 8px; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center; padding: 48px 24px;
+      background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius);
+    }
+    .empty-icon {
+      width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 14px;
+      background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center; font-size: 1.5rem;
+    }
+    .empty-state h3 { font-size: 1.15rem; margin-bottom: 6px; }
+    .empty-state p { color: var(--text-muted); font-size: 0.92rem; max-width: 360px; margin: 0 auto; }
+
+    /* Right Panel */
+    .stat-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem;
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-val { font-weight: 700; color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 20px; width: 100%; max-width: 420px;
+      padding: 28px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+    }
+    .modal h2 { font-size: 1.35rem; margin-bottom: 6px; }
+    .modal p.sub { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 18px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
+    .divider {
+      text-align: center; font-size: 0.8rem; color: var(--text-muted);
+      margin: 14px 0; position: relative;
+    }
+
+    /* Alert Toast */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 200;
+      background: var(--text); color: #fff; padding: 12px 18px; border-radius: 12px;
+      font-size: 0.88rem; font-weight: 500; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+      display: none; max-width: 340px;
+    }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff; border-top: 1px solid var(--border);
+      height: 62px; z-index: 60; justify-content: space-around; align-items: center;
+    }
+    .mobile-nav button {
+      background: none; border: none; color: var(--text-muted); font-size: 0.72rem;
+      font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .mobile-nav button.active { color: var(--primary); }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; padding-top: 16px; }
+      .sidebar, .right-panel { display: none; }
+      .mobile-nav { display: flex; }
+      .composer-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .topbar { padding: 0 12px; }
+      .brand span { display: none; }
+      .top-actions .btn-outline { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand" onclick="switchTab('home')">
+      <div class="brand-icon">VP</div>
+      <span>VIGO PLAY</span>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="text" placeholder="Search people, posts, videos..." />
+    </div>
+
+    <div class="top-actions" id="topAuthArea">
+      <button class="btn btn-outline" onclick="openAuthModal('login')">Log In</button>
+      <button class="btn btn-primary" onclick="openAuthModal('signup')">Sign Up</button>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <main class="layout">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')">🏠 Home</button>
+      <button class="nav-item" data-tab="explore" onclick="switchTab('explore')">🧭 Explore</button>
+      <button class="nav-item" data-tab="shorts" onclick="switchTab('shorts')">⚡ Short Videos</button>
+      <button class="nav-item" data-tab="videos" onclick="switchTab('videos')">🎬 Long Videos</button>
+      <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">👤 Profile</button>
+      <button class="nav-item" data-tab="messages" onclick="switchTab('messages')">💬 Messages</button>
+      <button class="nav-item" data-tab="notifications" onclick="switchTab('notifications')">🔔 Notifications</button>
+    </aside>
+
+    <!-- Center Content -->
+    <section id="mainContent">
+      <!-- Composer Card (Visible when logged in) -->
+      <div class="card composer" id="composerCard" style="display:none;">
+        <textarea id="postText" placeholder="Share something real with the VIGO PLAY community..."></textarea>
+        <div class="composer-row">
+          <input class="input-field" id="mediaUrl" placeholder="Optional Image or Video URL (https://...)" />
+          <select id="postType">
+            <option value="post">Post</option>
+            <option value="short">Short Video</option>
+            <option value="video">Long Video</option>
+          </select>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.78rem; color:var(--text-muted);" id="composerStatus">Real-time database connected</span>
+          <button class="btn btn-primary" id="publishBtn">Publish</button>
+        </div>
+      </div>
+
+      <!-- Config Warning Banner -->
+      <div class="card" id="configBanner" style="border-color:#93c5fd; background:#eff6ff; display:none;">
+        <strong style="color:#1d4ed8;">Setup Required: Connect Firebase</strong>
+        <p style="font-size:0.86rem; color:#1e40af; margin-top:4px;">
+          No fake data is loaded. Paste your own <code>firebaseConfig</code> inside <code>index.html</code> to enable real user accounts, live posts, likes, and comments.
+        </p>
+      </div>
+
+      <!-- Feed / View Container -->
+      <div id="viewContainer">
+        <div class="empty-state">
+          <div class="empty-icon">✨</div>
+          <h3>Your VIGO PLAY journey starts here.</h3>
+          <p>Be the first to share something amazing. Connect. Create. Explore.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel -->
+    <aside class="right-panel">
+      <div class="card">
+        <h3 style="font-size:0.95rem; margin-bottom:10px;">Live Platform Stats</h3>
+        <div class="stat-row">
+          <span>Total Posts</span>
+          <span class="stat-val" id="statPosts">0</span>
+        </div>
+        <div class="stat-row">
+          <span>Short Videos</span>
+          <span class="stat-val" id="statShorts">0</span>
+        </div>
+        <div class="stat-row">
+          <span>Long Videos</span>
+          <span class="stat-val" id="statVideos">0</span>
+        </div>
+        <p style="font-size:0.76rem; color:var(--text-muted); margin-top:10px;">
+          All numbers come directly from the real Firestore database. Zero invented metrics.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:0.95rem; margin-bottom:6px;">VIGO PLAY Principles</h3>
+        <p style="font-size:0.84rem; color:var(--text-muted);">
+          A clean platform built for real creators and genuine conversations. No fake accounts, no artificial trending feeds.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav">
+    <button class="active" data-tab="home" onclick="switchTab('home')"><span>🏠</span>Home</button>
+    <button data-tab="explore" onclick="switchTab('explore')"><span>🧭</span>Explore</button>
+    <button data-tab="shorts" onclick="switchTab('shorts')"><span>⚡</span>Shorts</button>
+    <button data-tab="videos" onclick="switchTab('videos')"><span>🎬</span>Videos</button>
+    <button data-tab="profile" onclick="switchTab('profile')"><span>👤</span>Profile</button>
+  </nav>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h2 id="authTitle">Welcome to VIGO PLAY</h2>
+      <p class="sub" id="authSub">Connect. Create. Explore.</p>
+
+      <div class="form-group" id="nameGroup" style="display:none;">
+        <label>Display Name</label>
+        <input class="input-field" id="authName" placeholder="Your full name" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input class="input-field" id="authEmail" type="email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input class="input-field" id="authPassword" type="password" placeholder="At least 6 characters" />
+      </div>
+
+      <button class="btn btn-primary" style="width:100%; margin-top:6px;" id="authSubmitBtn">Log In</button>
+      <div class="divider">or</div>
+      <button class="btn btn-outline" style="width:100%;" id="googleBtn">Continue with Google</button>
+
+      <div style="display:flex; justify-content:space-between; margin-top:16px; font-size:0.84rem;">
+        <a href="#" id="toggleAuthMode" style="color:var(--primary); text-decoration:none; font-weight:600;">Create an account</a>
+        <a href="#" onclick="closeAuthModal(); return false;" style="color:var(--text-muted); text-decoration:none;">Close</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast"></div>
+
+  <!-- Firebase Module Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
+      signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider,
+      signOut, updateProfile, sendEmailVerification
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, deleteDoc, doc,
+      query, orderBy, onSnapshot, serverTimestamp, setDoc, getDoc, updateDoc, arrayUnion, arrayRemove
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+    // =========================================================
+    // 1. PASTE YOUR REAL FIREBASE CONFIG BELOW
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const isConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY";
+    let app, auth, db;
+    let currentUser = null;
+    let currentTab = "home";
+    let authMode = "login";
+    let allPosts = [];
+
+    const toast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 3500);
+    };
+
+    const esc = (s = "") =>
+      String(s).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+
+    // Modal Controls
+    window.openAuthModal = (mode = "login") => {
+      authMode = mode;
+      document.getElementById("authModal").classList.add("open");
+      const isSignup = mode === "signup";
+      document.getElementById("authTitle").textContent = isSignup ? "Join VIGO PLAY" : "Welcome back";
+      document.getElementById("authSubmitBtn").textContent = isSignup ? "Create Account" : "Log In";
+      document.getElementById("nameGroup").style.display = isSignup ? "block" : "none";
+      document.getElementById("toggleAuthMode").textContent = isSignup ? "Already have an account? Log In" : "Create an account";
+    };
+
+    window.closeAuthModal = () => {
+      document.getElementById("authModal").classList.remove("open");
+    };
+
+    document.getElementById("toggleAuthMode").onclick = (e) => {
+      e.preventDefault();
+      window.openAuthModal(authMode === "login" ? "signup" : "login");
+    };
+
+    window.switchTab = (tab) => {
+      currentTab = tab;
+      document.querySelectorAll(".nav-item, .mobile-nav button").forEach((el) => {
+        el.classList.toggle("active", el.dataset.tab === tab);
+      });
+      renderCurrentView();
+    };
+
+    if (!isConfigured) {
+      document.getElementById("configBanner").style.display = "block";
+    } else {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+
+      // Auth State
+      onAuthStateChanged(auth, async (user) => {
+        currentUser = user;
+        const topAuth = document.getElementById("topAuthArea");
+        const composer = document.getElementById("composerCard");
+
+        if (user) {
+          composer.style.display = "block";
+          const displayName = user.displayName || user.email.split("@")[0];
+          topAuth.innerHTML = `
+            <span style="font-size:0.86rem; font-weight:600;">${esc(displayName)}</span>
+            <button class="btn btn-outline" id="logoutBtn">Log Out</button>
+          `;
+          document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+          // Ensure real user profile document exists
+          const userRef = doc(db, "users", user.uid);
+          const snap = await getDoc(userRef);
+          if (!snap.exists()) {
+            await setDoc(userRef, {
+              uid: user.uid,
+              displayName,
+              email: user.email,
+              photoURL: user.photoURL || "",
+              bio: "",
+              createdAt: serverTimestamp()
+            });
+          }
+        } else {
+          composer.style.display = "none";
+          topAuth.innerHTML = `
+            <button class="btn btn-outline" onclick="openAuthModal('login')">Log In</button>
+            <button class="btn btn-primary" onclick="openAuthModal('signup')">Sign Up</button>
+          `;
+        }
+        renderCurrentView();
+      });
+
+      // Email Auth Submit
+      document.getElementById("authSubmitBtn").onclick = async () => {
+        const email = document.getElementById("authEmail").value.trim();
+        const password = document.getElementById("authPassword").value;
+        const name = document.getElementById("authName").value.trim();
+
+        if (!email || !password) return toast("Please enter email and password.");
+
+        try {
+          if (authMode === "signup") {
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            if (name) await updateProfile(cred.user, { displayName: name });
+            await sendEmailVerification(cred.user);
+            toast("Account created! Verification email sent.");
+          } else {
+            await signInWithEmailAndPassword(auth, email, password);
+            toast("Logged in successfully.");
+          }
+          window.closeAuthModal();
+        } catch (err) {
+          toast(err.message);
+        }
+      };
+
+      // Google Auth
+      document.getElementById("googleBtn").onclick = async () => {
+        try {
+          await signInWithPopup(auth, new GoogleAuthProvider());
+          window.closeAuthModal();
+          toast("Signed in with Google.");
+        } catch (err) {
+          toast(err.message);
+        }
+      };
+
+      // Publish Post
+      document.getElementById("publishBtn").onclick = async () => {
+        if (!currentUser) return window.openAuthModal("login");
+        const text = document.getElementById("postText").value.trim();
+        const mediaUrl = document.getElementById("mediaUrl").value.trim();
+        const type = document.getElementById("postType").value;
+
+        if (!text && !mediaUrl) return toast("Write something or add a media URL.");
+
+        const btn = document.getElementById("publishBtn");
+        btn.disabled = true;
+        btn.textContent = "Publishing...";
+
+        try {
+          await addDoc(collection(db, "posts"), {
+            uid: currentUser.uid,
+            authorName: currentUser.displayName || currentUser.email.split("@")[0],
+            text,
+            mediaUrl,
+            type,
+            likes: [],
+            createdAt: serverTimestamp()
+          });
+          document.getElementById("postText").value = "";
+          document.getElementById("mediaUrl").value = "";
+          toast("Published to VIGO PLAY!");
+        } catch (err) {
+          toast("Failed to publish: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Publish";
+        }
+      };
+
+      // Real-time Posts Listener
+      const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        allPosts = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        document.getElementById("statPosts").textContent = allPosts.length;
+        document.getElementById("statShorts").textContent = allPosts.filter((p) => p.type === "short").length;
+        document.getElementById("statVideos").textContent = allPosts.filter((p) => p.type === "video").length;
+        renderCurrentView();
+      }, (err) => {
+        toast("Database error: " + err.message);
+      });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", () => renderCurrentView());
+
+    function renderEmpty(title, subtitle) {
+      return `
+        <div class="empty-state">
+          <div class="empty-icon">✨</div>
+          <h3>${esc(title)}</h3>
+          <p>${esc(subtitle)}</p>
+        </div>
+      `;
+    }
+
+    function renderCurrentView() {
+      const container = document.getElementById("viewContainer");
+      const queryText = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      if (currentTab === "messages") {
+        container.innerHTML = renderEmpty("Real-Time Messaging", "Private messaging requires Firestore security rules for authorized user conversations. Connect your Firebase project to activate.");
+        return;
+      }
+      if (currentTab === "notifications") {
+        container.innerHTML = renderEmpty("No notifications yet", "Real notifications for likes, comments, and followers will appear here as activity happens.");
+        return;
+      }
+      if (currentTab === "profile") {
+        if (!currentUser) {
+          container.innerHTML = renderEmpty("Your VIGO PLAY Profile", "Sign in or create a real account to view your profile and manage your posts.");
+          return;
+        }
+        const myPosts = allPosts.filter((p) => p.uid === currentUser.uid);
+        container.innerHTML = `
+          <div class="card">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div class="avatar" style="width:60px; height:60px; font-size:1.4rem;">
+                ${esc((currentUser.displayName || currentUser.email)[0].toUpperCase())}
+              </div>
+              <div>
+                <h2 style="font-size:1.25rem;">${esc(currentUser.displayName || currentUser.email.split("@")[0])}</h2>
+                <p style="font-size:0.86rem; color:var(--text-muted);">${esc(currentUser.email)}</p>
+                <span class="badge" style="margin-top:6px; display:inline-block;">${myPosts.length} Posts</span>
+              </div>
+            </div>
+          </div>
+          ${myPosts.length ? myPosts.map(postCardHtml).join("") : renderEmpty("No posts yet", "Be the first to share something amazing.")}
+        `;
+        attachPostEvents();
+        return;
+      }
+
+      // Filter by tab and search
+      let list = [...allPosts];
+      if (currentTab === "shorts") list = list.filter((p) => p.type === "short");
+      if (currentTab === "videos") list = list.filter((p) => p.type === "video");
+      if (queryText) {
+        list = list.filter((p) =>
+          (p.text || "").toLowerCase().includes(queryText) ||
+          (p.authorName || "").toLowerCase().includes(queryText)
+        );
+      }
+
+      if (!list.length) {
+        container.innerHTML = renderEmpty(
+          queryText ? "No matching results" : "Your VIGO PLAY journey starts here.",
+          queryText ? "Try searching another keyword." : "Be the first to share something amazing. Discover a new world of creativity."
+        );
+        return;
+      }
+
+      container.innerHTML = list.map(postCardHtml).join("");
+      attachPostEvents();
+    }
+
+    function postCardHtml(p) {
+      const likes = Array.isArray(p.likes) ? p.likes : [];
+      const liked = currentUser && likes.includes(currentUser.uid);
+      const isOwner = currentUser && p.uid === currentUser.uid;
+      const isVideoUrl = p.mediaUrl && /\.(mp4|webm|ogg)(\?.*)?$/i.test(p.mediaUrl);
+
+      return `
+        <article class="card" data-id="${esc(p.id)}">
+          <div class="post-header">
+            <div class="post-author">
+              <div class="avatar">${esc((p.authorName || "U")[0].toUpperCase())}</div>
+              <div>
+                <div class="author-name">${esc(p.authorName || "User")}</div>
+                <div class="post-meta">${p.createdAt?.toDate ? p.createdAt.toDate().toLocaleString() : "Just now"}</div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="badge">${esc(p.type || "post")}</span>
+              ${isOwner ? `<button class="btn btn-danger delete-btn" data-id="${esc(p.id)}" style="padding:4px 10px; font-size:0.76rem;">Delete</button>` : ""}
+            </div>
+          </div>
+
+          ${p.text ? `<div class="post-body">${esc(p.text)}</div>` : ""}
+
+          ${p.mediaUrl ? `
+            <div class="post-media">
+              ${isVideoUrl
+                ? `<video src="${esc(p.mediaUrl)}" controls playsinline preload="metadata"></video>`
+                : `<img src="${esc(p.mediaUrl)}" alt="Post media" loading="lazy" />`}
+            </div>
+          ` : ""}
+
+          <div class="post-actions">
+            <button class="btn btn-ghost like-btn" data-id="${esc(p.id)}" data-liked="${liked ? "1" : "0"}">
+              ${liked ? "💙" : "🤍"} ${likes.length} Like${likes.length === 1 ? "" : "s"}
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function attachPostEvents() {
+      document.querySelectorAll(".like-btn").forEach((btn) => {
+        btn.onclick = async () => {
+          if (!currentUser) return window.openAuthModal("login");
+          const id = btn.dataset.id;
+          const liked = btn.dataset.liked === "1";
+          try {
+            await updateDoc(doc(db, "posts", id), {
+              likes: liked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+            });
+          } catch (err) {
+            toast("Like failed: " + err.message);
+          }
+        };
+      });
+
+      document.querySelectorAll(".delete-btn").forEach((btn) => {
+        btn.onclick = async () => {
+          if (!confirm("Delete this post?")) return;
+          try {
+            await deleteDoc(doc(db, "posts", btn.dataset.id));
+            toast("Post deleted.");
+          } catch (err) {
+            toast("Delete failed: " + err.message);
+          }
+        };
+      });
+    }
+  </script>
+</body>
+</html>
